@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -55,50 +56,125 @@ class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('إضافة جلسة متابعة')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            children: [
-              TextFormField(
-                controller: contentController,
-                decoration: const InputDecoration(labelText: 'ما تم تسميعه *'),
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
+      appBar: AppBar(
+        title: const Text('إضافة جلسة متابعة'),
+        backgroundColor: theme.colorScheme.surface,
+        foregroundColor: theme.colorScheme.onSurface,
+        elevation: 0,
+        centerTitle: true,
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            child: Card(
+              elevation: 8,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
               ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: null,
-                items: const [
-                  DropdownMenuItem(value: 'ممتاز', child: Text('ممتاز')),
-                  DropdownMenuItem(value: 'جيد', child: Text('جيد')),
-                  DropdownMenuItem(
-                    value: 'يحتاج تحسين',
-                    child: Text('يحتاج تحسين'),
+              color: theme.colorScheme.surface,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 32,
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: contentController,
+                        decoration: InputDecoration(
+                          labelText: 'ما تم تسميعه *',
+                          prefixIcon: const Icon(CupertinoIcons.book),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        validator: (v) =>
+                            v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<String>(
+                        initialValue: null,
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'ممتاز',
+                            child: Text('ممتاز'),
+                          ),
+                          DropdownMenuItem(value: 'جيد', child: Text('جيد')),
+                          DropdownMenuItem(
+                            value: 'يحتاج تحسين',
+                            child: Text('يحتاج تحسين'),
+                          ),
+                        ],
+                        onChanged: (v) => evaluationController.text = v ?? '',
+                        decoration: InputDecoration(
+                          labelText: 'التقييم *',
+                          prefixIcon: const Icon(CupertinoIcons.star),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        validator: (v) =>
+                            (v == null || v.isEmpty) ? 'مطلوب' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: mistakesController,
+                        decoration: InputDecoration(
+                          labelText: 'أخطاء شائعة',
+                          prefixIcon: const Icon(
+                            CupertinoIcons.exclamationmark_triangle,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: homeworkController,
+                        decoration: InputDecoration(
+                          labelText: 'واجب الجلسة القادمة',
+                          prefixIcon: const Icon(CupertinoIcons.pencil_outline),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            backgroundColor: theme.colorScheme.primary,
+                            foregroundColor: theme.colorScheme.onPrimary,
+                            elevation: 2,
+                          ),
+                          onPressed: _save,
+                          icon: const Icon(CupertinoIcons.check_mark),
+                          label: Text(
+                            'حفظ',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-                onChanged: (v) => evaluationController.text = v ?? '',
-                decoration: const InputDecoration(labelText: 'التقييم *'),
-                validator: (v) => (v == null || v.isEmpty) ? 'مطلوب' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: mistakesController,
-                decoration: const InputDecoration(labelText: 'أخطاء شائعة'),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: homeworkController,
-                decoration: const InputDecoration(
-                  labelText: 'واجب الجلسة القادمة',
                 ),
               ),
-              const SizedBox(height: 24),
-              ElevatedButton(onPressed: _save, child: const Text('حفظ')),
-            ],
+            ),
           ),
         ),
       ),

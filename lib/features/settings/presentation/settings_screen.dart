@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mohafeth/features/settings/domain/app_settings.dart';
@@ -70,98 +71,216 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final settingsAsync = ref.watch(settingsNotifierProvider);
     return settingsAsync.when(
       loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+          const Scaffold(body: Center(child: CupertinoActivityIndicator())),
       error: (e, st) =>
           Scaffold(body: Center(child: Text('خطأ في تحميل الإعدادات: $e'))),
       data: (_) => Scaffold(
-        appBar: AppBar(title: const Text('الإعدادات (للمحفظ)')),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ListView(
-            children: [
-              // Follow‑up delay
-              TextFormField(
-                controller: delayController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'عدد أيام التأخر في المتابعة',
+        appBar: AppBar(
+          title: const Text('الإعدادات'),
+          backgroundColor: theme.colorScheme.surface,
+          foregroundColor: theme.colorScheme.onSurface,
+          elevation: 0,
+          centerTitle: true,
+        ),
+        body: Center(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              child: Card(
+                elevation: 8,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
                 ),
-              ),
-              const SizedBox(height: 24),
-              // Progress method
-              DropdownButtonFormField<String>(
-                initialValue: progressMethod,
-                decoration: const InputDecoration(
-                  labelText: 'طريقة حساب التقدم',
-                ),
-                items: const [
-                  DropdownMenuItem(
-                    value: 'lastFollowUp',
-                    child: Text('حسب آخر متابعة'),
+                color: theme.colorScheme.surface,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 32,
                   ),
-                  DropdownMenuItem(
-                    value: 'sessionCount',
-                    child: Text('حسب عدد الجلسات'),
-                  ),
-                ],
-                onChanged: (v) => setState(() => progressMethod = v),
-              ),
-              const SizedBox(height: 24),
-              // Theme mode
-              DropdownButtonFormField<String>(
-                initialValue: themeMode,
-                decoration: const InputDecoration(
-                  labelText: 'الوضع الافتراضي للتطبيق',
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'system', child: Text('وضع النظام')),
-                  DropdownMenuItem(value: 'light', child: Text('وضع فاتح')),
-                  DropdownMenuItem(value: 'dark', child: Text('وضع داكن')),
-                ],
-                onChanged: (v) => setState(() => themeMode = v),
-              ),
-              const SizedBox(height: 24),
-              // Accent colour selector
-              Text('لون التمييز'),
-              const SizedBox(height: 12),
-              Row(
-                children: List.generate(5, (index) {
-                  final colors = [
-                    Colors.teal,
-                    Colors.blue,
-                    Colors.green,
-                    Colors.deepOrange,
-                    Colors.purple,
-                  ];
-                  final color = colors[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: InkWell(
-                      onTap: () => setState(() => accentIndex = index),
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: accentIndex == index
-                                ? Colors.black
-                                : Colors.transparent,
-                            width: 2,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.time,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'عدد أيام التأخر في المتابعة',
+                            style: theme.textTheme.labelMedium,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: delayController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(CupertinoIcons.calendar),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                }),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.chart_bar,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'طريقة حساب التقدم',
+                            style: theme.textTheme.labelMedium,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        initialValue: progressMethod,
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(
+                            CupertinoIcons.arrow_2_squarepath,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'lastFollowUp',
+                            child: Text('حسب آخر متابعة'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'sessionCount',
+                            child: Text('حسب عدد الجلسات'),
+                          ),
+                        ],
+                        onChanged: (v) => setState(() => progressMethod = v),
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.paintbrush,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'الوضع الافتراضي للتطبيق',
+                            style: theme.textTheme.labelMedium,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        initialValue: themeMode,
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(CupertinoIcons.moon),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'system',
+                            child: Text('وضع النظام'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'light',
+                            child: Text('وضع فاتح'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'dark',
+                            child: Text('وضع داكن'),
+                          ),
+                        ],
+                        onChanged: (v) => setState(() => themeMode = v),
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Icon(
+                            CupertinoIcons.color_filter,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'لون التمييز',
+                            style: theme.textTheme.labelMedium,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: List.generate(5, (index) {
+                          final colors = [
+                            Colors.teal,
+                            Colors.blue,
+                            Colors.green,
+                            Colors.deepOrange,
+                            Colors.purple,
+                          ];
+                          final color = colors[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: InkWell(
+                              onTap: () => setState(() => accentIndex = index),
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: color,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: accentIndex == index
+                                        ? theme.colorScheme.primary
+                                        : Colors.transparent,
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 32),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            backgroundColor: theme.colorScheme.primary,
+                            foregroundColor: theme.colorScheme.onPrimary,
+                            elevation: 2,
+                          ),
+                          onPressed: _save,
+                          icon: const Icon(CupertinoIcons.check_mark),
+                          label: Text(
+                            'حفظ',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 32),
-              ElevatedButton(onPressed: _save, child: const Text('حفظ')),
-            ],
+            ),
           ),
         ),
       ),
