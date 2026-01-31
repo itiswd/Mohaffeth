@@ -1,11 +1,16 @@
-﻿import 'package:flutter/material.dart';
-import 'package:mohaffeth/features/dashboard/dashboard_screen.dart';
-import 'package:mohaffeth/features/settings/settings_screen.dart';
-import 'package:mohaffeth/features/students/presentation/students_screen.dart';
-import 'package:mohaffeth/features/tips/presentation/tips_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:mohafeth/features/dashboard/dashboard_screen.dart';
+import 'package:mohafeth/features/settings/presentation/settings_screen.dart';
+import 'package:mohafeth/features/students/presentation/students_screen.dart';
+import 'package:mohafeth/features/tips/presentation/tips_screen.dart';
 
 import 'main_navigation_item.dart';
 
+/// Root navigation widget that holds a bottom navigation bar.
+///
+/// The bar switches between the dashboard, students management, tips and
+/// settings screens. The order and labels are chosen from the perspective
+/// of the tutor (المحفظ).
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 

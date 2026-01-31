@@ -1,17 +1,18 @@
 import 'dart:io';
 
 import 'package:cloudinary_public/cloudinary_public.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+/// Service to handle uploads to Cloudinary.
+///
+/// Only student images are uploaded. If the upload fails a local copy is
+/// stored instead.
 class CloudinaryService {
   final CloudinaryPublic _cloudinary;
-  CloudinaryService()
-    : _cloudinary = CloudinaryPublic(
-        dotenv.env['CLOUDINARY_CLOUD_NAME']!,
-        dotenv.env['CLOUDINARY_UPLOAD_PRESET']!,
-        cache: false,
-      );
+  CloudinaryService() : _cloudinary = CloudinaryPublic('', '', cache: false);
 
+  /// Upload an image to Cloudinary and return the secure URL.
+  ///
+  /// Returns `null` if the upload fails.
   Future<String?> uploadImage(File image) async {
     try {
       final response = await _cloudinary.uploadFile(

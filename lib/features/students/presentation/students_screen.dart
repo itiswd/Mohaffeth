@@ -1,13 +1,17 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mohaffeth/features/students/presentation/add_edit_student_screen.dart';
-import 'package:mohaffeth/features/students/presentation/student_details_screen.dart';
+import 'package:mohafeth/features/students/presentation/add_edit_student_screen.dart';
+import 'package:mohafeth/features/students/presentation/student_details_screen.dart';
 
 import 'students_providers.dart';
 
+/// Screen for listing and managing students.
+///
+/// Only the tutor interacts with this screen: they can add, view,
+/// edit or remove students. Students have no direct access to the app.
 class StudentsScreen extends ConsumerWidget {
   const StudentsScreen({super.key});
 
@@ -30,11 +34,10 @@ class StudentsScreen extends ConsumerWidget {
                 imageBuilder: (ctx, img) => CircleAvatar(backgroundImage: img),
                 placeholder: (ctx, _) =>
                     const CircleAvatar(child: Icon(Icons.person)),
-                errorWidget: (ctx, _, _) =>
+                errorWidget: (ctx, _, __) =>
                     const CircleAvatar(child: Icon(Icons.error)),
               );
-            } else if (s.localImagePath != null &&
-                s.localImagePath!.isNotEmpty) {
+            } else if (s.localImagePath != null && s.localImagePath!.isNotEmpty) {
               avatar = CircleAvatar(
                 backgroundImage: FileImage(File(s.localImagePath!)),
               );
@@ -52,6 +55,34 @@ class StudentsScreen extends ConsumerWidget {
                   ),
                 );
               },
+              trailing: IconButton(
+                icon: const Icon(Icons.delete),
+                tooltip: 'حذف الطالب',
+                onPressed: () async {
+                  final confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('تأكيد الحذف'),
+                      content: Text('هل تريد حذف الطالب ${s.name}?'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: const Text('إلغاء'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: const Text('حذف'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirm == true) {
+                    await ref
+                        .read(studentsNotifierProvider.notifier)
+                        .delete(s.id);
+                  }
+                },
+              ),
             );
           },
         ),

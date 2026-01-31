@@ -1,12 +1,18 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mohafeth/features/students/presentation/add_edit_student_screen.dart';
 
 import '../domain/student.dart';
 import 'add_session_log_screen.dart';
 import 'students_providers.dart';
 
+/// Screen displaying details for a single student.
+///
+/// Shows demographic information, progress markers and the log of
+/// follow‑up sessions. The tutor can add new sessions, edit the
+/// student's information or delete the student entirely.
 class StudentDetailsScreen extends ConsumerWidget {
   final Student student;
   const StudentDetailsScreen({super.key, required this.student});
@@ -14,23 +20,66 @@ class StudentDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: Text(student.name)),
+      appBar: AppBar(
+        title: Text(student.name),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            tooltip: 'تعديل بيانات الطالب',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => AddEditStudentScreen(student: student),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete),
+            tooltip: 'حذف الطالب',
+            onPressed: () async {
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('تأكيد الحذف'),
+                  content: Text('هل تريد حذف الطالب ${student.name}?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('إلغاء'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('حذف'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm == true) {
+                await ref
+                    .read(studentsNotifierProvider.notifier)
+                    .delete(student.id);
+                if (context.mounted) Navigator.pop(context);
+              }
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Center(
             child: CircleAvatar(
               radius: 48,
-              backgroundImage:
-                  student.imageUrl != null && student.imageUrl!.isNotEmpty
+              backgroundImage: student.imageUrl != null &&
+                      student.imageUrl!.isNotEmpty
                   ? NetworkImage(student.imageUrl!)
                   : (student.localImagePath != null &&
-                            student.localImagePath!.isNotEmpty
-                        ? FileImage(File(student.localImagePath!))
-                              as ImageProvider
-                        : null),
-              child:
-                  (student.imageUrl == null &&
+                          student.localImagePath!.isNotEmpty
+                      ? FileImage(File(student.localImagePath!))
+                          as ImageProvider
+                      : null),
+              child: (student.imageUrl == null &&
                       (student.localImagePath == null ||
                           student.localImagePath!.isEmpty))
                   ? Text(student.name.characters.first)
@@ -88,7 +137,7 @@ class StudentDetailsScreen extends ConsumerWidget {
             ),
           );
           if (log != null) {
-            // أضف الجلسة للطالب في قاعدة البيانات.
+            // Add the session to the student in the database and update last follow‑up
             await ref
                 .read(studentsNotifierProvider.notifier)
                 .repo

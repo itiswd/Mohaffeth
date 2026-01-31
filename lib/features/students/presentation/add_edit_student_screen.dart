@@ -1,14 +1,18 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mohaffeth/core/utils/image_picker_helper.dart';
+import 'package:mohafeth/core/utils/image_picker_helper.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/network/cloudinary_service.dart';
 import '../domain/student.dart';
 import 'students_providers.dart';
 
+/// Screen to add or edit a student.
+///
+/// The tutor can capture a photo (saved via Cloudinary or locally), enter
+/// demographic info, record memorization/review progress and notes.
 class AddEditStudentScreen extends ConsumerStatefulWidget {
   final Student? student;
   const AddEditStudentScreen({super.key, this.student});
@@ -53,6 +57,8 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
     super.dispose();
   }
 
+  /// Persist the student to the database (insert or update) and upload
+  /// the selected image if present.
   void _save() async {
     if (_formKey.currentState?.validate() ?? false) {
       final student = widget.student ?? Student();
@@ -62,8 +68,7 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
       student.reviewedUntil = reviewedController.text.trim();
       student.notes = notesController.text.trim();
       student.lastFollowUp = DateTime.now();
-
-      // رفع الصورة إلى Cloudinary أو حفظها محليا عند الفشل.
+      // Handle image upload or local storage
       if (imageFile != null) {
         final cloudinary = CloudinaryService();
         final url = await cloudinary.uploadImage(imageFile!);
@@ -71,7 +76,6 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
           student.imageUrl = url;
           student.localImagePath = null;
         } else {
-          // fallback: حفظ الصورة محليا.
           final dir = await getApplicationDocumentsDirectory();
           final localPath =
               '${dir.path}/student_${DateTime.now().millisecondsSinceEpoch}.jpg';
@@ -79,7 +83,6 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
           student.localImagePath = localPath;
         }
       }
-
       if (widget.student == null) {
         await ref.read(studentsNotifierProvider.notifier).add(student);
       } else {
@@ -105,7 +108,7 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
           key: _formKey,
           child: ListView(
             children: [
-              // صورة الطالب.
+              // Student image selector
               GestureDetector(
                 onTap: () async {
                   final picked = await ImagePickerHelper.pickImage(context);
@@ -113,9 +116,8 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
                 },
                 child: CircleAvatar(
                   radius: 48,
-                  backgroundImage: imageFile != null
-                      ? FileImage(imageFile!)
-                      : null,
+                  backgroundImage:
+                      imageFile != null ? FileImage(imageFile!) : null,
                   child: imageFile == null
                       ? const Icon(Icons.camera_alt, size: 40)
                       : null,
@@ -135,8 +137,7 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
                 controller: ageController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'العمر *'),
-                validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -155,7 +156,8 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: notesController,
-                decoration: const InputDecoration(labelText: 'ملاحظات للشيخ'),
+                decoration:
+                    const InputDecoration(labelText: 'ملاحظات للشيخ'),
                 minLines: 1,
                 maxLines: 3,
               ),

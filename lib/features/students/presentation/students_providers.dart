@@ -3,19 +3,25 @@ import 'package:isar/isar.dart';
 import '../data/student_repository.dart';
 import '../domain/student.dart';
 
+/// Provider exposing the global Isar instance. This is overridden at
+/// application initialization time in [app/app.dart].
 final isarProvider = Provider<Isar>((ref) => throw UnimplementedError());
 
+/// Provider for the concrete [StudentRepository] implementation.
 final studentRepositoryProvider = Provider<StudentRepository>((ref) {
   final isar = ref.watch(isarProvider);
   return StudentRepositoryImpl(isar);
 });
 
+/// State notifier responsible for loading, adding, updating and deleting
+/// students. It exposes an [AsyncValue] list of students.
 class StudentsNotifier extends StateNotifier<AsyncValue<List<Student>>> {
   final StudentRepository repo;
   StudentsNotifier(this.repo) : super(const AsyncValue.loading()) {
     load();
   }
 
+  /// Reload all students from the repository.
   Future<void> load() async {
     state = const AsyncValue.loading();
     try {
@@ -42,8 +48,9 @@ class StudentsNotifier extends StateNotifier<AsyncValue<List<Student>>> {
   }
 }
 
+/// Global provider exposing the [StudentsNotifier].
 final studentsNotifierProvider =
     StateNotifierProvider<StudentsNotifier, AsyncValue<List<Student>>>((ref) {
-      final repo = ref.watch(studentRepositoryProvider);
-      return StudentsNotifier(repo);
-    });
+  final repo = ref.watch(studentRepositoryProvider);
+  return StudentsNotifier(repo);
+});

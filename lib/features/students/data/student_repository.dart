@@ -1,7 +1,8 @@
-﻿import 'package:isar/isar.dart';
+import 'package:isar/isar.dart';
 
 import '../domain/student.dart';
 
+/// Abstract repository definition for interacting with stored [Student]s.
 abstract class StudentRepository {
   Future<List<Student>> getAll({
     String? search,
@@ -22,6 +23,8 @@ abstract class StudentRepository {
   });
 }
 
+/// Concrete implementation of [StudentRepository] using Isar as the
+/// underlying persistence layer.
 class StudentRepositoryImpl implements StudentRepository {
   final Isar isar;
 
@@ -35,60 +38,55 @@ class StudentRepositoryImpl implements StudentRepository {
     String? orderBy,
   }) async {
     var query = isar.students.filter();
-
     if (search != null && search.isNotEmpty) {
       query = query.nameContains(search);
     }
-
     if (minAge != null) {
       query = query.ageGreaterThan(minAge - 1);
     }
-
     if (maxAge != null) {
       query = query.ageLessThan(maxAge + 1);
     }
-
     QueryBuilder<Student, Student, QFilterCondition> filterQuery = query;
     QueryBuilder<Student, Student, QAfterSortBy> finalQuery;
-
+    // تحويل filterQuery إلى QSortBy
+    var sortQuery = filterQuery as QueryBuilder<Student, Student, QSortBy>;
     if (orderBy != null && orderBy.isNotEmpty) {
       final isDesc = orderBy.startsWith('-');
       final key = isDesc ? orderBy.substring(1) : orderBy;
-
       switch (key) {
         case 'name':
           finalQuery = isDesc
-              ? (filterQuery).sortByNameDesc()
-              : (filterQuery).sortByName();
+              ? sortQuery.sortByNameDesc()
+              : sortQuery.sortByName();
           break;
         case 'age':
           finalQuery = isDesc
-              ? (filterQuery).sortByAgeDesc()
-              : (filterQuery).sortByAge();
+              ? sortQuery.sortByAgeDesc()
+              : sortQuery.sortByAge();
           break;
         case 'lastFollowUp':
           finalQuery = isDesc
-              ? (filterQuery).sortByLastFollowUpDesc()
-              : (filterQuery).sortByLastFollowUp();
+              ? sortQuery.sortByLastFollowUpDesc()
+              : sortQuery.sortByLastFollowUp();
           break;
         case 'memorizedUntil':
           finalQuery = isDesc
-              ? (filterQuery).sortByMemorizedUntilDesc()
-              : (filterQuery).sortByMemorizedUntil();
+              ? sortQuery.sortByMemorizedUntilDesc()
+              : sortQuery.sortByMemorizedUntil();
           break;
         case 'reviewedUntil':
           finalQuery = isDesc
-              ? (filterQuery).sortByReviewedUntilDesc()
-              : (filterQuery).sortByReviewedUntil();
+              ? sortQuery.sortByReviewedUntilDesc()
+              : sortQuery.sortByReviewedUntil();
           break;
         default:
           finalQuery =
-              filterQuery as QueryBuilder<Student, Student, QAfterSortBy>;
+              sortQuery as QueryBuilder<Student, Student, QAfterSortBy>;
       }
     } else {
-      finalQuery = filterQuery as QueryBuilder<Student, Student, QAfterSortBy>;
+      finalQuery = sortQuery as QueryBuilder<Student, Student, QAfterSortBy>;
     }
-
     final results = await finalQuery.findAll();
     return results;
   }
@@ -116,6 +114,7 @@ class StudentRepositoryImpl implements StudentRepository {
     final student = await getById(studentId);
     if (student != null) {
       student.sessionLogs.add(log);
+      student.lastFollowUp = log.date;
       await update(student);
     }
   }

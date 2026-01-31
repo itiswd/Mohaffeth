@@ -1,13 +1,19 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/student.dart';
 
+/// Screen for recording a new follow‑up session with a student.
+///
+/// The tutor specifies what was recited, an evaluation, common mistakes
+/// and the homework for the next session. On successful save, the
+/// [SessionLog] is returned to the caller.
 class AddSessionLogScreen extends ConsumerStatefulWidget {
   final Student student;
   const AddSessionLogScreen({super.key, required this.student});
 
   @override
-  ConsumerState<AddSessionLogScreen> createState() => _AddSessionLogScreenState();
+  ConsumerState<AddSessionLogScreen> createState() =>
+      _AddSessionLogScreenState();
 }
 
 class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
@@ -60,7 +66,9 @@ class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
               TextFormField(
                 controller: contentController,
                 decoration: const InputDecoration(labelText: 'ما تم تسميعه *'),
-                validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'مطلوب'
+                    : null,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
@@ -82,7 +90,8 @@ class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: homeworkController,
-                decoration: const InputDecoration(labelText: 'واجب الجلسة القادمة'),
+                decoration:
+                    const InputDecoration(labelText: 'واجب الجلسة القادمة'),
               ),
               const SizedBox(height: 24),
               ElevatedButton(

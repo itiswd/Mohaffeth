@@ -1,7 +1,8 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+/// Helper for picking images from camera or gallery.
 class ImagePickerHelper {
   static Future<File?> pickImage(BuildContext context) async {
     final picker = ImagePicker();

@@ -1,6 +1,12 @@
-﻿import 'package:isar/isar.dart';
+import 'package:isar/isar.dart';
+
 part 'student.g.dart';
 
+/// Data model representing a student being tracked by the tutor.
+///
+/// The model stores basic demographics as well as memorization and review
+/// progress, notes and a history of session logs. Images may be stored
+/// remotely (via Cloudinary) or locally.
 @collection
 class Student {
   Id id = Isar.autoIncrement;
@@ -15,6 +21,7 @@ class Student {
   List<SessionLog> sessionLogs = [];
 }
 
+/// Embedded model representing a single follow‑up session.
 @embedded
 class SessionLog {
   late DateTime date;
