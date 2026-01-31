@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:hive/hive.dart';
 
 import '../domain/tip.dart';
 
@@ -10,28 +10,30 @@ abstract class TipRepository {
   Future<void> delete(int id);
 }
 
-/// Concrete [TipRepository] backed by Isar.
 class TipRepositoryImpl implements TipRepository {
-  final Isar isar;
-  TipRepositoryImpl(this.isar);
+  TipRepositoryImpl();
 
   @override
   Future<List<Tip>> getAll() async {
-    return await isar.tips.where().findAll();
+    final box = Hive.box<Tip>('tips');
+    return box.values.toList();
   }
 
   @override
   Future<void> add(Tip tip) async {
-    await isar.writeTxn(() async => await isar.tips.put(tip));
+    final box = Hive.box<Tip>('tips');
+    await box.put(tip.id, tip);
   }
 
   @override
   Future<void> update(Tip tip) async {
-    await isar.writeTxn(() async => await isar.tips.put(tip));
+    final box = Hive.box<Tip>('tips');
+    await box.put(tip.id, tip);
   }
 
   @override
   Future<void> delete(int id) async {
-    await isar.writeTxn(() async => await isar.tips.delete(id));
+    final box = Hive.box<Tip>('tips');
+    await box.delete(id);
   }
 }

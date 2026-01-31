@@ -1,32 +1,65 @@
-import 'package:isar/isar.dart';
+import 'package:hive/hive.dart';
 
 part 'student.g.dart';
 
-/// Data model representing a student being tracked by the tutor.
-///
-/// The model stores basic demographics as well as memorization and review
-/// progress, notes and a history of session logs. Images may be stored
-/// remotely (via Cloudinary) or locally.
-@collection
-class Student {
-  Id id = Isar.autoIncrement;
-  late String name;
-  late int age;
-  String? imageUrl;
-  String? localImagePath;
-  String? memorizedUntil; // سورة/آية أو صفحة.
-  String? reviewedUntil; // سورة/آية أو صفحة.
-  String? notes;
+@HiveType(typeId: 0)
+class Student extends HiveObject {
+  @HiveField(0)
+  int id;
+  @HiveField(1)
+  String name;
+  @HiveField(2)
+  int age;
+  @HiveField(3)
   DateTime? lastFollowUp;
-  List<SessionLog> sessionLogs = [];
+  @HiveField(4)
+  String? imageUrl;
+  @HiveField(5)
+  String? localImagePath;
+  @HiveField(6)
+  List<SessionLog> sessionLogs;
+  @HiveField(7)
+  String? memorizedUntil;
+  @HiveField(8)
+  String? reviewedUntil;
+  @HiveField(9)
+  String? notes;
+
+  Student({
+    required this.id,
+    required this.name,
+    required this.age,
+    this.lastFollowUp,
+    this.imageUrl,
+    this.localImagePath,
+    List<SessionLog>? sessionLogs,
+    this.memorizedUntil,
+    this.reviewedUntil,
+    this.notes,
+  }) : sessionLogs = sessionLogs ?? [];
 }
 
-/// Embedded model representing a single follow‑up session.
-@embedded
-class SessionLog {
-  late DateTime date;
-  late String content; // ما تم تسميعه.
-  late String evaluation; // ممتاز/جيد/يحتاج تحسين.
+@HiveType(typeId: 1)
+class SessionLog extends HiveObject {
+  @HiveField(0)
+  DateTime date;
+  @HiveField(1)
+  String? content;
+  @HiveField(2)
+  String? evaluation;
+  @HiveField(3)
   String? commonMistakes;
+  @HiveField(4)
   String? nextHomework;
+  @HiveField(5)
+  String note;
+
+  SessionLog({
+    required this.date,
+    this.content,
+    this.evaluation,
+    this.commonMistakes,
+    this.nextHomework,
+    required this.note,
+  });
 }

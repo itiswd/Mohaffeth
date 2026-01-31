@@ -1,4 +1,5 @@
-import 'package:isar/isar.dart';
+import 'package:hive/hive.dart';
+
 import '../domain/app_settings.dart';
 
 /// Repository for reading and updating application settings stored in Isar.
@@ -13,26 +14,25 @@ abstract class SettingsRepository {
 
 /// Concrete [SettingsRepository] backed by Isar.
 class SettingsRepositoryImpl implements SettingsRepository {
-  final Isar isar;
-  SettingsRepositoryImpl(this.isar);
+  SettingsRepositoryImpl();
 
   @override
   Future<AppSettings> getSettings() async {
-    // Always return the single settings record or create a default one.
-    final existing = await isar.appSettings.get(0);
+    final box = Hive.box<AppSettings>('settings');
+    final existing = box.get(0);
     if (existing != null) return existing;
-    // If no settings exist, create defaults and persist them.
-    final defaultSettings = AppSettings();
-    await isar.writeTxn(() async {
-      await isar.appSettings.put(defaultSettings);
-    });
+    final defaultSettings = AppSettings(
+      id: 0,
+      themeMode: 'system',
+      accentColorIndex: 0,
+    );
+    await box.put(0, defaultSettings);
     return defaultSettings;
   }
 
   @override
   Future<void> saveSettings(AppSettings settings) async {
-    await isar.writeTxn(() async {
-      await isar.appSettings.put(settings);
-    });
+    final box = Hive.box<AppSettings>('settings');
+    await box.put(0, settings);
   }
 }

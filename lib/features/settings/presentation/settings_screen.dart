@@ -28,12 +28,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    final settings = ref.read(settingsNotifierProvider).maybeWhen(
-          data: (s) => s,
-          orElse: () => null,
-        );
+    final settings = ref
+        .read(settingsNotifierProvider)
+        .maybeWhen(data: (s) => s, orElse: () => null);
     delayController = TextEditingController(
-        text: settings?.followUpDelayDays.toString() ?? '7');
+      text: settings?.followUpDelayDays.toString() ?? '7',
+    );
     progressMethod = settings?.progressMethod ?? 'lastFollowUp';
     themeMode = settings?.themeMode ?? 'system';
     accentIndex = settings?.accentColorIndex ?? 0;
@@ -48,22 +48,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _save() async {
     final int? delay = int.tryParse(delayController.text.trim());
     if (delay == null || delay <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('يرجى إدخال عدد أيام صالح')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('يرجى إدخال عدد أيام صالح')));
       return;
     }
-    final settings = AppSettings()
-      ..id = 0
-      ..followUpDelayDays = delay
-      ..progressMethod = progressMethod ?? 'lastFollowUp'
-      ..themeMode = themeMode ?? 'system'
-      ..accentColorIndex = accentIndex;
+    final settings =
+        AppSettings(id: 0, themeMode: 'system', accentColorIndex: 0)
+          ..id = 0
+          ..followUpDelayDays = delay
+          ..progressMethod = progressMethod ?? 'lastFollowUp'
+          ..themeMode = themeMode ?? 'system'
+          ..accentColorIndex = accentIndex;
     await ref.read(settingsNotifierProvider.notifier).update(settings);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ الإعدادات')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('تم حفظ الإعدادات')));
     }
   }
 
@@ -71,12 +72,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Widget build(BuildContext context) {
     final settingsAsync = ref.watch(settingsNotifierProvider);
     return settingsAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, st) => Scaffold(
-        body: Center(child: Text('خطأ في تحميل الإعدادات: $e')),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (e, st) =>
+          Scaffold(body: Center(child: Text('خطأ في تحميل الإعدادات: $e'))),
       data: (_) => Scaffold(
         appBar: AppBar(title: const Text('الإعدادات (للمحفظ)')),
         body: Padding(
@@ -94,7 +93,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 24),
               // Progress method
               DropdownButtonFormField<String>(
-                value: progressMethod,
+                initialValue: progressMethod,
                 decoration: const InputDecoration(
                   labelText: 'طريقة حساب التقدم',
                 ),
@@ -113,23 +112,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 24),
               // Theme mode
               DropdownButtonFormField<String>(
-                value: themeMode,
+                initialValue: themeMode,
                 decoration: const InputDecoration(
                   labelText: 'الوضع الافتراضي للتطبيق',
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'system',
-                    child: Text('وضع النظام'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'light',
-                    child: Text('وضع فاتح'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'dark',
-                    child: Text('وضع داكن'),
-                  ),
+                  DropdownMenuItem(value: 'system', child: Text('وضع النظام')),
+                  DropdownMenuItem(value: 'light', child: Text('وضع فاتح')),
+                  DropdownMenuItem(value: 'dark', child: Text('وضع داكن')),
                 ],
                 onChanged: (v) => setState(() => themeMode = v),
               ),
@@ -170,10 +160,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 }),
               ),
               const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _save,
-                child: const Text('حفظ'),
-              ),
+              ElevatedButton(onPressed: _save, child: const Text('حفظ')),
             ],
           ),
         ),

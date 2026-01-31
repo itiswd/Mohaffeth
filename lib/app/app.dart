@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:isar/isar.dart';
 import 'package:mohafeth/app/routing/main_navigation.dart';
 import 'package:mohafeth/app/theme/app_theme.dart';
 import 'package:mohafeth/features/settings/domain/app_settings.dart';
 import 'package:mohafeth/features/settings/settings_providers.dart';
-import 'package:mohafeth/features/students/domain/student.dart';
-import 'package:mohafeth/features/students/presentation/students_providers.dart';
-import 'package:mohafeth/features/tips/domain/tip.dart';
-import 'package:path_provider/path_provider.dart';
 
 /// Main initialization function for the Mohafeth application.
 ///
@@ -17,22 +12,8 @@ import 'package:path_provider/path_provider.dart';
 /// environment variables, opens the Isar database with all required
 /// collections, and runs the application wrapped in a [ProviderScope].
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // dotenv لم يعد مطلوبًا
-  final dir = await getApplicationDocumentsDirectory();
-  // Open Isar with all collections used in the app. New collections
-  // should be added here when introduced.
-  final isar = await Isar.open([
-    StudentSchema,
-    TipSchema,
-    AppSettingsSchema,
-  ], directory: dir.path);
-  runApp(
-    ProviderScope(
-      overrides: [isarProvider.overrideWithValue(isar)],
-      child: const MohafethApp(),
-    ),
-  );
+  // تهيئة Hive تمت في main.dart
+  runApp(const ProviderScope(child: MohafethApp()));
 }
 
 /// Root widget for the Mohafeth application.

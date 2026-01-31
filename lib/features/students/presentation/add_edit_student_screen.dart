@@ -61,7 +61,7 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
   /// the selected image if present.
   void _save() async {
     if (_formKey.currentState?.validate() ?? false) {
-      final student = widget.student ?? Student();
+      final student = widget.student ?? Student(id: 0, name: '', age: 0);
       student.name = nameController.text.trim();
       student.age = int.tryParse(ageController.text.trim()) ?? 0;
       student.memorizedUntil = memorizedController.text.trim();
@@ -116,8 +116,9 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
                 },
                 child: CircleAvatar(
                   radius: 48,
-                  backgroundImage:
-                      imageFile != null ? FileImage(imageFile!) : null,
+                  backgroundImage: imageFile != null
+                      ? FileImage(imageFile!)
+                      : null,
                   child: imageFile == null
                       ? const Icon(Icons.camera_alt, size: 40)
                       : null,
@@ -137,7 +138,8 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
                 controller: ageController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'العمر *'),
-                validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -156,8 +158,7 @@ class _AddEditStudentScreenState extends ConsumerState<AddEditStudentScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: notesController,
-                decoration:
-                    const InputDecoration(labelText: 'ملاحظات للشيخ'),
+                decoration: const InputDecoration(labelText: 'ملاحظات للشيخ'),
                 minLines: 1,
                 maxLines: 3,
               ),

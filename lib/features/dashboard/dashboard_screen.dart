@@ -39,8 +39,10 @@ class DashboardScreen extends ConsumerWidget {
               switch (settings.progressMethod) {
                 case 'sessionCount':
                   sorted = [...students]
-                    ..sort((a, b) => b.sessionLogs.length
-                        .compareTo(a.sessionLogs.length));
+                    ..sort(
+                      (a, b) =>
+                          b.sessionLogs.length.compareTo(a.sessionLogs.length),
+                    );
                   break;
                 case 'lastFollowUp':
                 default:
@@ -85,12 +87,15 @@ class DashboardScreen extends ConsumerWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
-                    ...overdue.map((s) => ListTile(
-                          leading: const Icon(Icons.warning),
-                          title: Text(s.name),
-                          subtitle: Text(
-                              'آخر متابعة: ${s.lastFollowUp != null ? s.lastFollowUp!.toString().split(" ")[0] : "لا توجد"}'),
-                        )),
+                    ...overdue.map(
+                      (s) => ListTile(
+                        leading: const Icon(Icons.warning),
+                        title: Text(s.name),
+                        subtitle: Text(
+                          'آخر متابعة: ${s.lastFollowUp != null ? s.lastFollowUp!.toString().split(" ")[0] : "لا توجد"}',
+                        ),
+                      ),
+                    ),
                     const Divider(height: 32),
                   ],
                   // Top progress list
@@ -145,7 +150,7 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Card(
-        color: color.withOpacity(0.1),
+        color: color.withAlpha(25),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
@@ -156,9 +161,9 @@ class _SummaryCard extends StatelessWidget {
               Text(
                 value,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  color: color,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 4),
               Text(label),

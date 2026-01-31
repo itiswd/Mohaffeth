@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mohafeth/features/students/presentation/students_providers.dart';
 
 // ...existing code...
 import '../data/tip_repository.dart';
@@ -7,8 +6,8 @@ import '../domain/tip.dart';
 
 /// Provider for the [TipRepository].
 final tipRepositoryProvider = Provider<TipRepository>((ref) {
-  final isar = ref.watch(isarProvider);
-  return TipRepositoryImpl(isar);
+  // سيتم تعديل TipRepositoryImpl ليستخدم Hive
+  return TipRepositoryImpl();
 });
 
 /// State notifier responsible for managing the list of tips. It loads all tips

@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:hive/hive.dart';
 
 import '../domain/student.dart';
 
@@ -26,9 +26,7 @@ abstract class StudentRepository {
 /// Concrete implementation of [StudentRepository] using Isar as the
 /// underlying persistence layer.
 class StudentRepositoryImpl implements StudentRepository {
-  final Isar isar;
-
-  StudentRepositoryImpl(this.isar);
+  StudentRepositoryImpl();
 
   @override
   Future<List<Student>> getAll({
@@ -37,85 +35,75 @@ class StudentRepositoryImpl implements StudentRepository {
     int? maxAge,
     String? orderBy,
   }) async {
-    var query = isar.students.filter();
+    final box = Hive.box<Student>('students');
+    var students = box.values.toList();
     if (search != null && search.isNotEmpty) {
-      query = query.nameContains(search);
+      students = students.where((s) => s.name.contains(search)).toList();
     }
     if (minAge != null) {
-      query = query.ageGreaterThan(minAge - 1);
+      students = students.where((s) => s.age >= minAge).toList();
     }
     if (maxAge != null) {
-      query = query.ageLessThan(maxAge + 1);
+      students = students.where((s) => s.age <= maxAge).toList();
     }
-    QueryBuilder<Student, Student, QFilterCondition> filterQuery = query;
-    QueryBuilder<Student, Student, QAfterSortBy> finalQuery;
-    // تحويل filterQuery إلى QSortBy
-    var sortQuery = filterQuery as QueryBuilder<Student, Student, QSortBy>;
     if (orderBy != null && orderBy.isNotEmpty) {
       final isDesc = orderBy.startsWith('-');
       final key = isDesc ? orderBy.substring(1) : orderBy;
-      switch (key) {
-        case 'name':
-          finalQuery = isDesc
-              ? sortQuery.sortByNameDesc()
-              : sortQuery.sortByName();
-          break;
-        case 'age':
-          finalQuery = isDesc
-              ? sortQuery.sortByAgeDesc()
-              : sortQuery.sortByAge();
-          break;
-        case 'lastFollowUp':
-          finalQuery = isDesc
-              ? sortQuery.sortByLastFollowUpDesc()
-              : sortQuery.sortByLastFollowUp();
-          break;
-        case 'memorizedUntil':
-          finalQuery = isDesc
-              ? sortQuery.sortByMemorizedUntilDesc()
-              : sortQuery.sortByMemorizedUntil();
-          break;
-        case 'reviewedUntil':
-          finalQuery = isDesc
-              ? sortQuery.sortByReviewedUntilDesc()
-              : sortQuery.sortByReviewedUntil();
-          break;
-        default:
-          finalQuery =
-              sortQuery as QueryBuilder<Student, Student, QAfterSortBy>;
-      }
-    } else {
-      finalQuery = sortQuery as QueryBuilder<Student, Student, QAfterSortBy>;
+      students.sort((a, b) {
+        int cmp;
+        switch (key) {
+          case 'name':
+            cmp = a.name.compareTo(b.name);
+            break;
+          case 'age':
+            cmp = a.age.compareTo(b.age);
+            break;
+          case 'lastFollowUp':
+            cmp = (a.lastFollowUp ?? DateTime(1970)).compareTo(
+              b.lastFollowUp ?? DateTime(1970),
+            );
+            break;
+          default:
+            cmp = 0;
+        }
+        return isDesc ? -cmp : cmp;
+      });
     }
-    final results = await finalQuery.findAll();
-    return results;
+    return students;
   }
 
   @override
-  Future<Student?> getById(int id) => isar.students.get(id);
+  Future<Student?> getById(int id) async {
+    final box = Hive.box<Student>('students');
+    return box.get(id);
+  }
 
   @override
   Future<void> add(Student student) async {
-    await isar.writeTxn(() async => await isar.students.put(student));
+    final box = Hive.box<Student>('students');
+    await box.put(student.id, student);
   }
 
   @override
   Future<void> update(Student student) async {
-    await isar.writeTxn(() async => await isar.students.put(student));
+    final box = Hive.box<Student>('students');
+    await box.put(student.id, student);
   }
 
   @override
   Future<void> delete(int id) async {
-    await isar.writeTxn(() async => await isar.students.delete(id));
+    final box = Hive.box<Student>('students');
+    await box.delete(id);
   }
 
   @override
   Future<void> addSessionLog(int studentId, SessionLog log) async {
-    final student = await getById(studentId);
+    final box = Hive.box<Student>('students');
+    final student = box.get(studentId);
     if (student != null) {
       student.sessionLogs.add(log);
       student.lastFollowUp = log.date;
-      await update(student);
+      await box.put(student.id, student);
     }
   }
 
@@ -125,11 +113,12 @@ class StudentRepositoryImpl implements StudentRepository {
     String? imageUrl,
     String? localPath,
   }) async {
-    final student = await getById(studentId);
+    final box = Hive.box<Student>('students');
+    final student = box.get(studentId);
     if (student != null) {
       student.imageUrl = imageUrl;
       student.localImagePath = localPath;
-      await update(student);
+      await box.put(student.id, student);
     }
   }
 }

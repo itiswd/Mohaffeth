@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../domain/tip.dart';
 import 'tips_provider.dart';
 
@@ -22,8 +23,9 @@ class _AddEditTipScreenState extends ConsumerState<AddEditTipScreen> {
   void initState() {
     super.initState();
     ageController = TextEditingController(text: widget.tip?.ageRange ?? '');
-    studentController =
-        TextEditingController(text: widget.tip?.studentTip ?? '');
+    studentController = TextEditingController(
+      text: widget.tip?.studentTip ?? '',
+    );
     sheikhController = TextEditingController(text: widget.tip?.sheikhTip ?? '');
   }
 
@@ -37,7 +39,14 @@ class _AddEditTipScreenState extends ConsumerState<AddEditTipScreen> {
 
   Future<void> _save() async {
     if (_formKey.currentState?.validate() ?? false) {
-      final tip = widget.tip ?? Tip();
+      final tip =
+          widget.tip ??
+          Tip(
+            id: DateTime.now().millisecondsSinceEpoch,
+            title: '',
+            content: '',
+            createdAt: DateTime.now(),
+          );
       tip.ageRange = ageController.text.trim();
       tip.studentTip = studentController.text.trim();
       tip.sheikhTip = sheikhController.text.trim();
@@ -64,33 +73,27 @@ class _AddEditTipScreenState extends ConsumerState<AddEditTipScreen> {
             children: [
               TextFormField(
                 controller: ageController,
-                decoration:
-                    const InputDecoration(labelText: 'الفئة العمرية *'),
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'مطلوب'
-                    : null,
+                decoration: const InputDecoration(labelText: 'الفئة العمرية *'),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: studentController,
-                decoration:
-                    const InputDecoration(labelText: 'نصيحة للطالب *'),
+                decoration: const InputDecoration(labelText: 'نصيحة للطالب *'),
                 minLines: 1,
                 maxLines: 3,
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'مطلوب'
-                    : null,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: sheikhController,
-                decoration:
-                    const InputDecoration(labelText: 'نصيحة للمحفظ *'),
+                decoration: const InputDecoration(labelText: 'نصيحة للمحفظ *'),
                 minLines: 1,
                 maxLines: 3,
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'مطلوب'
-                    : null,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
               ),
               const SizedBox(height: 24),
               ElevatedButton(

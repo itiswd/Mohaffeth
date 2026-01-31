@@ -1,14 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-// ...existing code...
-import 'package:mohafeth/features/students/presentation/students_providers.dart';
 
 import 'data/settings_repository.dart';
 import 'domain/app_settings.dart';
 
 /// Provider for the settings repository.
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
-  final isar = ref.watch(isarProvider);
-  return SettingsRepositoryImpl(isar);
+  // سيتم تعديل SettingsRepositoryImpl ليستخدم Hive
+  return SettingsRepositoryImpl();
 });
 
 /// Notifier that exposes [AppSettings] and allows updates. Uses

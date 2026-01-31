@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../domain/student.dart';
 
 /// Screen for recording a new follow‑up session with a student.
@@ -43,12 +44,11 @@ class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
 
   void _save() async {
     if (_formKey.currentState?.validate() ?? false) {
-      final log = SessionLog()
-        ..date = DateTime.now()
-        ..content = contentController.text.trim()
-        ..evaluation = evaluationController.text.trim()
-        ..commonMistakes = mistakesController.text.trim()
-        ..nextHomework = homeworkController.text.trim();
+      final log = SessionLog(date: DateTime.now(), note: '');
+      log.content = contentController.text.trim();
+      log.evaluation = evaluationController.text.trim();
+      log.commonMistakes = mistakesController.text.trim();
+      log.nextHomework = homeworkController.text.trim();
       Navigator.pop(context, log);
     }
   }
@@ -66,9 +66,8 @@ class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
               TextFormField(
                 controller: contentController,
                 decoration: const InputDecoration(labelText: 'ما تم تسميعه *'),
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'مطلوب'
-                    : null,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'مطلوب' : null,
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
@@ -76,7 +75,10 @@ class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
                 items: const [
                   DropdownMenuItem(value: 'ممتاز', child: Text('ممتاز')),
                   DropdownMenuItem(value: 'جيد', child: Text('جيد')),
-                  DropdownMenuItem(value: 'يحتاج تحسين', child: Text('يحتاج تحسين')),
+                  DropdownMenuItem(
+                    value: 'يحتاج تحسين',
+                    child: Text('يحتاج تحسين'),
+                  ),
                 ],
                 onChanged: (v) => evaluationController.text = v ?? '',
                 decoration: const InputDecoration(labelText: 'التقييم *'),
@@ -90,14 +92,12 @@ class _AddSessionLogScreenState extends ConsumerState<AddSessionLogScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: homeworkController,
-                decoration:
-                    const InputDecoration(labelText: 'واجب الجلسة القادمة'),
+                decoration: const InputDecoration(
+                  labelText: 'واجب الجلسة القادمة',
+                ),
               ),
               const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _save,
-                child: const Text('حفظ'),
-              ),
+              ElevatedButton(onPressed: _save, child: const Text('حفظ')),
             ],
           ),
         ),

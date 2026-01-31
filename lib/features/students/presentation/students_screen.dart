@@ -34,10 +34,11 @@ class StudentsScreen extends ConsumerWidget {
                 imageBuilder: (ctx, img) => CircleAvatar(backgroundImage: img),
                 placeholder: (ctx, _) =>
                     const CircleAvatar(child: Icon(Icons.person)),
-                errorWidget: (ctx, _, __) =>
+                errorWidget: (ctx, _, _) =>
                     const CircleAvatar(child: Icon(Icons.error)),
               );
-            } else if (s.localImagePath != null && s.localImagePath!.isNotEmpty) {
+            } else if (s.localImagePath != null &&
+                s.localImagePath!.isNotEmpty) {
               avatar = CircleAvatar(
                 backgroundImage: FileImage(File(s.localImagePath!)),
               );

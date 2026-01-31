@@ -1,29 +1,9 @@
-import 'dart:io';
+// Cloudinary integration is disabled. This file is now a stub.
+// Remove all code that references cloudinary_public or CloudinaryPublic.
 
-import 'package:cloudinary_public/cloudinary_public.dart';
-
-/// Service to handle uploads to Cloudinary.
-///
-/// Only student images are uploaded. If the upload fails a local copy is
-/// stored instead.
 class CloudinaryService {
-  final CloudinaryPublic _cloudinary;
-  CloudinaryService() : _cloudinary = CloudinaryPublic('', '', cache: false);
-
-  /// Upload an image to Cloudinary and return the secure URL.
-  ///
-  /// Returns `null` if the upload fails.
-  Future<String?> uploadImage(File image) async {
-    try {
-      final response = await _cloudinary.uploadFile(
-        CloudinaryFile.fromFile(
-          image.path,
-          resourceType: CloudinaryResourceType.Image,
-        ),
-      );
-      return response.secureUrl;
-    } catch (e) {
-      return null;
-    }
+  Future<String?> uploadImage(dynamic file) async {
+    // Cloud upload disabled. Always return null.
+    return null;
   }
 }
